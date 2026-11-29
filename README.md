@@ -94,7 +94,7 @@ viciobit.envio.gratis-desde=50.00
 
 `application-example.properties` se mantiene como plantilla de referencia, con las mismas propiedades.
 
-No se fija ningún puerto, así que la aplicación arranca en el **puerto por defecto de Spring Boot (8080)**. Si ese puerto está ocupado, se puede cambiar al arrancar con `--server.port=XXXX` (ver más abajo).
+No se fija ningún puerto, así que la aplicación arranca en el **puerto por defecto de Spring Boot (8080)**. Si ese puerto está ocupado, se puede cambiar al arrancar con `--server.port=XXXX`.
 
 ### 3. Credenciales de Firebase
 
