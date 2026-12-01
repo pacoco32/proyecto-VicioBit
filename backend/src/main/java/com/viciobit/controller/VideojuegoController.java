@@ -1,14 +1,14 @@
 package com.viciobit.controller;
 
 import com.viciobit.dto.VideojuegoDetalleDto;
+import com.viciobit.dto.VideojuegoFiltroDTO;
 import com.viciobit.dto.VideojuegoResumenDto;
+import com.viciobit.model.Plataforma;
 import com.viciobit.service.VideojuegoService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
