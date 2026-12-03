@@ -1,6 +1,8 @@
 package com.viciobit.dto;
 
 import com.viciobit.model.Plataforma;
+import com.viciobit.model.OrdenVideojuego;
+import com.viciobit.model.Direccion;
 
 import java.math.BigDecimal;
 
@@ -12,6 +14,8 @@ public class VideojuegoFiltroDTO {
     private BigDecimal precioMax;
     private Boolean soloDisponibles;
     private Plataforma plataforma;
+    private OrdenVideojuego orden;
+    private Direccion direccion;
 
     public VideojuegoFiltroDTO() {}
 
@@ -61,5 +65,21 @@ public class VideojuegoFiltroDTO {
 
     public void setPlataforma(Plataforma plataforma) {
         this.plataforma = plataforma;
+    }
+
+    public OrdenVideojuego getOrden() {
+        return orden;
+    }
+
+    public void setOrden(OrdenVideojuego orden) {
+        this.orden = orden;
+    }
+
+    public Direccion getDireccion() {
+        return direccion;
+    }
+
+    public void setDireccion(Direccion direccion) {
+        this.direccion = direccion;
     }
 }
