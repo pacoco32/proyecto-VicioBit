@@ -1,37 +1,41 @@
 package com.viciobit.model;
 
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+
 import java.time.LocalDate;
 
+@Entity
+@Table(name = "usuarios")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class Usuario {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY) //id interno generado por MariaDB
     private Long id;
+
+    @Column(nullable = false, unique = true, length = 128) //id del usuario proporcionado por Firebase
     private String uid;
+
+    @Column(nullable = false, length = 260)
     private String email;
+
+    @Column(nullable = false, length = 150)
     private String nombre;
+
+    @Column(length = 255)
     private String direccionEnvio;
+
+    @Enumerated(EnumType.STRING) //almacena directamente el rol, en lugar de su posición numérica dentro del enumerado
+    @Column(nullable = false, length = 20)
     private Rol rol;
+
+    @Column(nullable = false)
     private LocalDate fechaAlta;
-
-    public Usuario() {}
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public String getUid() { return uid; }
-    public void setUid(String uid) { this.uid = uid; }
-
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-
-    public String getNombre() { return nombre; }
-    public void setNombre(String nombre) { this.nombre = nombre; }
-
-    public String getDireccionEnvio() { return direccionEnvio; }
-    public void setDireccionEnvio(String direccionEnvio) { this.direccionEnvio = direccionEnvio; }
-
-    public Rol getRol() { return rol; }
-    public void setRol(Rol rol) { this.rol = rol; }
-
-    public LocalDate getFechaAlta() { return fechaAlta; }
-    public void setFechaAlta(LocalDate fechaAlta) { this.fechaAlta = fechaAlta; }
 }
