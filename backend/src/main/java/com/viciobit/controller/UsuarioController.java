@@ -3,6 +3,7 @@ package com.viciobit.controller;
 import com.viciobit.dto.UsuarioActualizarDto;
 import com.viciobit.dto.UsuarioDto;
 import com.viciobit.service.UsuarioActualService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -26,7 +27,7 @@ public class UsuarioController {
     }
 
     @PutMapping("/me")
-    public ResponseEntity<UsuarioDto> actualizarPerfil(@RequestBody UsuarioActualizarDto entrada) {
+    public ResponseEntity<UsuarioDto> actualizarPerfil(@Valid @RequestBody UsuarioActualizarDto entrada) {
         return ResponseEntity.ok(usuarioActualService.actualizarPerfil(entrada));
     }
 }

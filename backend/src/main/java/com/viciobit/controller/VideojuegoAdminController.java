@@ -4,6 +4,7 @@ import com.viciobit.dto.StockDto;
 import com.viciobit.dto.VideojuegoCrearDto;
 import com.viciobit.dto.VideojuegoDetalleDto;
 import com.viciobit.service.VideojuegoService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,13 +27,13 @@ public class VideojuegoAdminController {
     }
 
     @PostMapping
-    public ResponseEntity<VideojuegoDetalleDto> crear(@RequestBody VideojuegoCrearDto entrada) {
+    public ResponseEntity<VideojuegoDetalleDto> crear(@Valid @RequestBody VideojuegoCrearDto entrada) {
         return ResponseEntity.status(HttpStatus.CREATED).body(videojuegoService.crear(entrada));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<VideojuegoDetalleDto> modificar(@PathVariable Long id,
-                                                          @RequestBody VideojuegoCrearDto entrada) {
+                                                          @Valid @RequestBody VideojuegoCrearDto entrada) {
         return ResponseEntity.ok(videojuegoService.modificar(id, entrada));
     }
 
@@ -44,7 +45,7 @@ public class VideojuegoAdminController {
 
     @PutMapping("/{id}/stock")
     public ResponseEntity<VideojuegoDetalleDto> cambiarStock(@PathVariable Long id,
-                                                             @RequestBody StockDto entrada) {
+                                                             @Valid @RequestBody StockDto entrada) {
         return ResponseEntity.ok(videojuegoService.cambiarStock(id, entrada));
     }
 
@@ -53,10 +54,8 @@ public class VideojuegoAdminController {
         return ResponseEntity.ok(videojuegoService.reactivar(id));
     }
 
-    
     @GetMapping("/stock-bajo")
-    public ResponseEntity<List<VideojuegoDetalleDto>> listarStockBajo(
-            @RequestParam int umbral) {
+    public ResponseEntity<List<VideojuegoDetalleDto>> listarStockBajo(@RequestParam int umbral) {
 
         return ResponseEntity.ok(videojuegoService.listarStockBajo(umbral));
     }

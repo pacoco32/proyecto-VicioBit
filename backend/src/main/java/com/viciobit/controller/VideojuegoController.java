@@ -1,14 +1,16 @@
 package com.viciobit.controller;
 
 import com.viciobit.dto.VideojuegoDetalleDto;
+import com.viciobit.dto.VideojuegoFiltroDTO;
 import com.viciobit.dto.VideojuegoResumenDto;
+import com.viciobit.model.Plataforma;
+import com.viciobit.model.OrdenVideojuego;
+import com.viciobit.model.Direccion;
 import com.viciobit.service.VideojuegoService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -39,7 +41,9 @@ public class VideojuegoController {
             @RequestParam(required = false) BigDecimal precioMin,
             @RequestParam(required = false) BigDecimal precioMax,
             @RequestParam(required = false) Boolean soloDisponibles,
-            @RequestParam(required = false) Plataforma plataforma) {
+            @RequestParam(required = false) Plataforma plataforma,
+            @RequestParam(required = false) OrdenVideojuego orden,
+            @RequestParam(required = false) Direccion direccion) {
 
         VideojuegoFiltroDTO filtros = new VideojuegoFiltroDTO();
 
@@ -49,15 +53,16 @@ public class VideojuegoController {
         filtros.setPrecioMax(precioMax);
         filtros.setSoloDisponibles(soloDisponibles);
         filtros.setPlataforma(plataforma);
+        filtros.setOrden(orden);
+        filtros.setDireccion(direccion);
 
         return ResponseEntity.ok(videojuegoService.listarFiltrados(filtros));
     }
 
     @GetMapping("/sku/{sku}")
-public ResponseEntity<VideojuegoDetalleDto> buscarPorSku(
-        @PathVariable String sku) {
+    public ResponseEntity<VideojuegoDetalleDto> buscarPorSku(
+            @PathVariable String sku) {
 
-    return ResponseEntity.ok(videojuegoService.buscarPorSku(sku));
-}
-    
+        return ResponseEntity.ok(videojuegoService.buscarPorSku(sku));
+    }
 }
