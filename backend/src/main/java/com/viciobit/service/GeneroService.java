@@ -8,6 +8,7 @@ import com.viciobit.exception.ConflictoException;
 import com.viciobit.exception.DatosInvalidosException;
 import com.viciobit.exception.RecursoNotFoundException;
 import com.viciobit.model.Genero;
+import com.viciobit.repository.GeneroRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -18,40 +19,25 @@ import java.util.List;
 @Service
 public class GeneroService {
 
-    private List<Genero> generos = new ArrayList<>(); // Lista de géneros. Al no contar con una BBDD los metemos en una lista
-    private Long siguienteId = 1L; //Asigna IDs consecutivos a los géneros que vayamos creando
+    //Repositorio para acceder a los generos almacenados en la BBDD
+    @Autowired
+    private GeneroRepository generoRepository;
 
-    //Dependencia para comprobar si hay videojuegos asociados antes de eliminar un género
+    //Dependencia para comprobar si hay videojuegos asociados antes de eliminar un genero
     @Lazy
     @Autowired
     private VideojuegoService videojuegoService;
 
-    public GeneroService() {
-        cargarGenerosIniciales();
-    }
-
-    //Carga los géneros iniciales
-    private void cargarGenerosIniciales() {
-        agregarGeneroInicial("Aventura", "Juegos de aventura");
-        agregarGeneroInicial("Acción", "Juegos de acción");
-        agregarGeneroInicial("Deportes", "Juegos deportivos");
-    }
-
-    //Añade un género inicial a la lista
-    private void agregarGeneroInicial(String nombre, String descripcion) {
-        Genero genero = new Genero();
-        genero.setId(siguienteId++);
-        genero.setNombre(nombre);
-        genero.setDescripcion(descripcion);
-        generos.add(genero);
-    }
-
-    //Muestra los géneros
+    //Muestra los generos
     public List<GeneroDTO> listarGeneros() {
         List<GeneroDTO> listaGeneros = new ArrayList<>();
 
-        for (Genero genero : generos) {
-            GeneroDTO generoDTO = new GeneroDTO(genero.getId(), genero.getNombre(), genero.getDescripcion());
+        for (Genero genero : generoRepository.findAll()) {
+            GeneroDTO generoDTO = new GeneroDTO(
+                    genero.getId(),
+                    genero.getNombre(),
+                    genero.getDescripcion()
+            );
 
             listaGeneros.add(generoDTO);
         }
@@ -59,25 +45,20 @@ public class GeneroService {
         return listaGeneros;
     }
 
-    //Busca por ID un género y devuelve su modelo para futuros usos
+    //Busca por ID un genero y devuelve su modelo para futuros usos
     public Genero buscarPorId(Long id) {
-        for (Genero genero : generos) {
-            if (genero.getId().equals(id)) {
-                return genero;
-            }
-        }
-
-        throw new RecursoNotFoundException("Genero no encontrado");
+        return generoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNotFoundException("Genero no encontrado"));
     }
 
-    //Busca género y devuelve su DTO para que el controller no trabaje directamente con el modelo
+    //Busca genero y devuelve su DTO para que el controller no trabaje directamente con el modelo
     public GeneroDTO buscarGeneroId(Long id) {
         Genero genero = buscarPorId(id);
 
         return new GeneroDTO(genero.getId(), genero.getNombre(), genero.getDescripcion());
     }
 
-    //Videojuegos activos de un género (404 si el género no existe)
+    //Videojuegos activos de un genero (404 si el género no existe)
     public List<VideojuegoResumenDto> listarVideojuegosDeGenero(Long id) {
         buscarPorId(id);
 
@@ -87,18 +68,17 @@ public class GeneroService {
         return videojuegoService.listarFiltrados(filtros);
     }
 
-    //Crear un género
+    //Crear un genero
     public GeneroDTO crearGenero(GeneroCrearDTO generoCrearDTO) {
 
         validacionNombre(generoCrearDTO.getNombre());
         validacionDuplicado(generoCrearDTO.getNombre(), null);
 
         Genero genero = new Genero();
-        genero.setId(siguienteId++);
         genero.setNombre(generoCrearDTO.getNombre());
         genero.setDescripcion(generoCrearDTO.getDescripcion());
 
-        generos.add(genero);
+        genero = generoRepository.save(genero);
 
         return new GeneroDTO(genero.getId(), genero.getNombre(), genero.getDescripcion());
     }
@@ -115,16 +95,21 @@ public class GeneroService {
     //Evitar nombres duplicados
     //Género a excluir mientras se comprueba
     public void validacionDuplicado(String nombre, Long idExcluido) {
-        String n = nombre.toLowerCase();
 
-        for (Genero genero : generos) {
-            if (genero.getNombre().toLowerCase().equals(n) && !genero.getId().equals(idExcluido)) {
-                throw new ConflictoException("El nombre ya existe");
-            }
+        boolean existe;
+
+        if (idExcluido == null) {
+            existe = generoRepository.existsByNombreIgnoreCase(nombre);
+        } else {
+            existe = generoRepository.existsByNombreIgnoreCaseAndIdNot(nombre, idExcluido);
+        }
+
+        if (existe) {
+            throw new ConflictoException("El nombre ya existe");
         }
     }
 
-    //Modificar un género
+    //Modificar un genero
     public GeneroDTO modificarGenero(Long id, GeneroCrearDTO generoCrearDTO) {
 
         Genero genero = buscarPorId(id);
@@ -135,10 +120,12 @@ public class GeneroService {
         genero.setNombre(generoCrearDTO.getNombre());
         genero.setDescripcion(generoCrearDTO.getDescripcion());
 
+        genero = generoRepository.save(genero);
+
         return new GeneroDTO(genero.getId(), genero.getNombre(), genero.getDescripcion());
     }
 
-    //Eliminar un género
+    //Eliminar un genero
     public void eliminarGenero(Long id) {
         Genero genero = buscarPorId(id);
 
@@ -146,6 +133,6 @@ public class GeneroService {
             throw new ConflictoException("No se puede eliminar el género porque tiene videojuegos asociados");
         }
 
-        generos.remove(genero);
+        generoRepository.delete(genero);
     }
 }

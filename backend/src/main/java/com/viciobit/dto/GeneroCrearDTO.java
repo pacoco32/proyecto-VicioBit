@@ -1,11 +1,19 @@
 package com.viciobit.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 //DTO de ENTRADA
 //Recibe los datos al crear un género
 //No Id porque lo asignará el servicio
 //Sirve para recibir los datos que envía el cliente cuando crea o modifica un género.
 public class GeneroCrearDTO {
 
+    @NotBlank(message = "El nombre es obligatorio")
+    @Size(max = 150, message = "El nombre no puede superar los 150 caracteres")
     private String nombre;
+
+    @Size(max = 260, message = "La descripción no puede superar los 260 caracteres")
     private String descripcion;
 
     public GeneroCrearDTO() {}
