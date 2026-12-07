@@ -2,8 +2,6 @@ package com.viciobit.repository;
 
 import com.viciobit.model.Videojuego;
 import com.viciobit.model.Plataforma;
-import com.viciobit.model.OrdenVideojuego;
-import com.viciobit.model.Direccion;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -29,6 +27,7 @@ public interface VideojuegoRepository extends JpaRepository<Videojuego, Long> {
     boolean existsByGeneroId(Long generoId);
 
     //Filtrar y ordenar videojuegos activos segun los criterios recibidos. CASE WHEN en vez de sort()
+    //Recibimos orden y direccion como String para evitar problemas de mapeo de los enumerados en Hibernate.
     @Query("SELECT v FROM Videojuego v WHERE v.activo = true " +
             "AND (:generoId IS NULL OR v.genero.id = :generoId) " +
             "AND (:q IS NULL OR v.nombre LIKE :q OR v.descripcion LIKE :q) " +
@@ -37,12 +36,12 @@ public interface VideojuegoRepository extends JpaRepository<Videojuego, Long> {
             "AND (:soloDisponibles = false OR v.stock > 0) " +
             "AND (:plataforma IS NULL OR v.plataforma = :plataforma) " +
             "ORDER BY " +
-            "CASE WHEN :orden = com.viciobit.model.OrdenVideojuego.NOMBRE AND :direccion = com.viciobit.model.Direccion.ASC THEN v.nombre END ASC, " +
-            "CASE WHEN :orden = com.viciobit.model.OrdenVideojuego.NOMBRE AND :direccion = com.viciobit.model.Direccion.DESC THEN v.nombre END DESC, " +
-            "CASE WHEN :orden = com.viciobit.model.OrdenVideojuego.PRECIO AND :direccion = com.viciobit.model.Direccion.ASC THEN v.precio END ASC, " +
-            "CASE WHEN :orden = com.viciobit.model.OrdenVideojuego.PRECIO AND :direccion = com.viciobit.model.Direccion.DESC THEN v.precio END DESC, " +
-            "CASE WHEN :orden = com.viciobit.model.OrdenVideojuego.NOVEDAD AND :direccion = com.viciobit.model.Direccion.ASC THEN v.fechaAlta END ASC, " +
-            "CASE WHEN :orden = com.viciobit.model.OrdenVideojuego.NOVEDAD AND :direccion = com.viciobit.model.Direccion.DESC THEN v.fechaAlta END DESC")
+            "CASE WHEN :orden = 'NOMBRE' AND :direccion = 'ASC' THEN v.nombre END ASC, " +
+            "CASE WHEN :orden = 'NOMBRE' AND :direccion = 'DESC' THEN v.nombre END DESC, " +
+            "CASE WHEN :orden = 'PRECIO' AND :direccion = 'ASC' THEN v.precio END ASC, " +
+            "CASE WHEN :orden = 'PRECIO' AND :direccion = 'DESC' THEN v.precio END DESC, " +
+            "CASE WHEN :orden = 'NOVEDAD' AND :direccion = 'ASC' THEN v.fechaAlta END ASC, " +
+            "CASE WHEN :orden = 'NOVEDAD' AND :direccion = 'DESC' THEN v.fechaAlta END DESC")
     List<Videojuego> filtrarVideojuegos(
             @Param("generoId") Long generoId,
             @Param("q") String q,
@@ -50,8 +49,8 @@ public interface VideojuegoRepository extends JpaRepository<Videojuego, Long> {
             @Param("precioMax") BigDecimal precioMax,
             @Param("soloDisponibles") boolean soloDisponibles,
             @Param("plataforma") Plataforma plataforma,
-            @Param("orden") OrdenVideojuego orden,
-            @Param("direccion") Direccion direccion);
+            @Param("orden") String orden,
+            @Param("direccion") String direccion);
 
     //Obtener todos los videojuegos activos. Para conservar metodo listarActivos() que hay en la V1
     List<Videojuego> findByActivoTrue();
