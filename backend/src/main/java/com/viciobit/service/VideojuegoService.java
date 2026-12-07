@@ -288,8 +288,8 @@ public class VideojuegoService {
                 filtros.getPrecioMax(),
                 soloDisponibles,
                 filtros.getPlataforma(),
-                orden,
-                direccion
+                orden.name(),
+                direccion.name()
         );
     }
 
