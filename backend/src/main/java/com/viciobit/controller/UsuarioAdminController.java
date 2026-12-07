@@ -3,6 +3,7 @@ package com.viciobit.controller;
 import com.viciobit.dto.CambiarRolDto;
 import com.viciobit.dto.UsuarioDto;
 import com.viciobit.service.UsuarioService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,7 +30,8 @@ public class UsuarioAdminController {
     }
 
     @PutMapping("/{id}/rol")
-    public ResponseEntity<UsuarioDto> cambiarRol(@PathVariable Long id, @RequestBody CambiarRolDto entrada) {
+    public ResponseEntity<UsuarioDto> cambiarRol(@PathVariable Long id,
+                                                 @Valid @RequestBody CambiarRolDto entrada) {
         return ResponseEntity.ok(usuarioService.cambiarRol(id, entrada));
     }
 }
