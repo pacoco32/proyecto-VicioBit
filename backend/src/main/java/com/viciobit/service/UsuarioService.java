@@ -7,36 +7,38 @@ import com.viciobit.exception.DatosInvalidosException;
 import com.viciobit.exception.RecursoNotFoundException;
 import com.viciobit.model.Rol;
 import com.viciobit.model.Usuario;
+import com.viciobit.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class UsuarioService {
 
-    private final List<Usuario> usuarios = new ArrayList<>();
-    private Long siguienteId = 1L;
+    private final UsuarioRepository usuarioRepository;
     private final String administradores;
 
     // viciobit.admins contiene los correos de los administradores separados por comas
-    public UsuarioService(@Value("${viciobit.admins:}") String administradores) {
+    public UsuarioService(UsuarioRepository usuarioRepository,
+                          @Value("${viciobit.admins:}") String administradores) {
+        this.usuarioRepository = usuarioRepository;
         this.administradores = administradores;
     }
 
     // lo usa el filtro de autenticación: si es la primera vez que entra, crea el usuario
+    @Transactional
     public Usuario obtenerOCrear(String uid, String email, String nombre) {
-        for (Usuario usuario : usuarios) {
-            if (usuario.getUid().equals(uid)) {
-                return usuario;
-            }
+        Optional<Usuario> existente = usuarioRepository.findByUid(uid);
+        if (existente.isPresent()) {
+            return existente.get();
         }
 
         Usuario usuario = new Usuario();
-        usuario.setId(siguienteId);
-        siguienteId++;
         usuario.setUid(uid);
         usuario.setEmail(email);
         if (nombre == null || nombre.isBlank()) {
@@ -51,52 +53,48 @@ public class UsuarioService {
             usuario.setRol(Rol.CLIENTE);
         }
 
-        usuarios.add(usuario);
-        return usuario;
+        return usuarioRepository.save(usuario);
     }
 
+    @Transactional(readOnly = true)
     public Usuario buscarPorUid(String uid) {
-        for (Usuario usuario : usuarios) {
-            if (usuario.getUid().equals(uid)) {
-                return usuario;
-            }
-        }
-        throw new RecursoNotFoundException("No existe el usuario");
+        return usuarioRepository.findByUid(uid)
+                .orElseThrow(() -> new RecursoNotFoundException("No existe el usuario"));
     }
 
+    @Transactional(readOnly = true)
     public Usuario buscarPorId(Long id) {
-        for (Usuario usuario : usuarios) {
-            if (usuario.getId().equals(id)) {
-                return usuario;
-            }
-        }
-        throw new RecursoNotFoundException("No existe el usuario " + id);
+        return usuarioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNotFoundException("No existe el usuario " + id));
     }
 
+    @Transactional(readOnly = true)
     public List<UsuarioDto> listar() {
         List<UsuarioDto> resultado = new ArrayList<>();
-        for (Usuario usuario : usuarios) {
+        for (Usuario usuario : usuarioRepository.findAll()) {
             resultado.add(aDto(usuario));
         }
         return resultado;
     }
 
+    @Transactional
     public UsuarioDto actualizar(Usuario usuario, UsuarioActualizarDto entrada) {
         if (entrada.getNombre() == null || entrada.getNombre().isBlank()) {
             throw new DatosInvalidosException("El nombre es obligatorio");
         }
         usuario.setNombre(entrada.getNombre().trim());
         usuario.setDireccionEnvio(entrada.getDireccionEnvio());
-        return aDto(usuario);
+        return aDto(usuarioRepository.save(usuario));
     }
 
+    @Transactional
     public UsuarioDto cambiarRol(Long id, CambiarRolDto entrada) {
         Usuario usuario = buscarPorId(id);
         if (entrada.getRol() == null) {
             throw new DatosInvalidosException("Hay que indicar el rol");
         }
         usuario.setRol(entrada.getRol());
-        return aDto(usuario);
+        return aDto(usuarioRepository.save(usuario));
     }
 
     public UsuarioDto aDto(Usuario usuario) {
