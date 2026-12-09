@@ -15,7 +15,9 @@ import com.viciobit.model.LineaPedido;
 import com.viciobit.model.Pedido;
 import com.viciobit.model.Usuario;
 import com.viciobit.model.Videojuego;
+import com.viciobit.repository.PedidoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -25,16 +27,16 @@ import java.util.List;
 @Service
 public class PedidoService {
 
+    private final PedidoRepository pedidoRepository;
     private final VideojuegoService videojuegoService;
     private final CarritoService carritoService;
     private final UsuarioActualService usuarioActualService;
 
-    private final List<Pedido> pedidos = new ArrayList<>();
-    private Long siguienteId = 1L;
-
-    public PedidoService(VideojuegoService videojuegoService,
+    public PedidoService(PedidoRepository pedidoRepository,
+                         VideojuegoService videojuegoService,
                          CarritoService carritoService,
                          UsuarioActualService usuarioActualService) {
+        this.pedidoRepository = pedidoRepository;
         this.videojuegoService = videojuegoService;
         this.carritoService = carritoService;
         this.usuarioActualService = usuarioActualService;
@@ -42,6 +44,7 @@ public class PedidoService {
 
     // cliente
 
+    @Transactional
     public PedidoDto confirmar(ConfirmarPedidoDto entrada) {
         Usuario usuario = usuarioActualService.obtenerUsuarioActual();
         CarritoDTO carrito = carritoService.obtenerCarrito();
@@ -53,9 +56,7 @@ public class PedidoService {
         comprobarStock(carrito);
 
         Pedido pedido = new Pedido();
-        pedido.setId(siguienteId);
-        pedido.setCodigo(crearCodigo(siguienteId));
-        siguienteId++;
+        pedido.setCodigo("TEMP-" + System.nanoTime());
         pedido.setUsuario(usuario);
         pedido.setFecha(LocalDate.now());
         pedido.setEstado(EstadoPedido.PENDIENTE);
@@ -67,6 +68,7 @@ public class PedidoService {
             Videojuego videojuego = videojuegoService.buscarPorId(lineaCarrito.getVideojuego().getId());
 
             LineaPedido linea = new LineaPedido();
+            linea.setPedido(pedido);
             linea.setVideojuego(videojuego);
             linea.setNombreVideojuego(videojuego.getNombre());
             linea.setPrecioUnitario(videojuego.getPrecio());
@@ -83,46 +85,53 @@ public class PedidoService {
         pedido.setGastosEnvio(carrito.getGastosEnvio());
         pedido.setTotal(subtotal.add(carrito.getGastosEnvio()));
 
-        pedidos.add(pedido);
+        Pedido guardado = pedidoRepository.save(pedido);
+        guardado.setCodigo(crearCodigo(guardado.getId()));
+        guardado = pedidoRepository.save(guardado);
+
         carritoService.vaciarCarrito();
-        return aDto(pedido);
+        return aDto(guardado);
     }
 
+    @Transactional(readOnly = true)
     public List<PedidoResumenDto> listarMios(EstadoPedido estado) {
         Usuario usuario = usuarioActualService.obtenerUsuarioActual();
+        List<Pedido> pedidos = (estado == null)
+                ? pedidoRepository.findByUsuarioIdOrderByFechaDescIdDesc(usuario.getId())
+                : pedidoRepository.findByUsuarioIdAndEstadoOrderByFechaDescIdDesc(usuario.getId(), estado);
+
         List<PedidoResumenDto> resultado = new ArrayList<>();
         for (Pedido pedido : pedidos) {
-            boolean esMio = pedido.getUsuario().getId().equals(usuario.getId());
-            boolean coincideEstado = estado == null || pedido.getEstado() == estado;
-            if (esMio && coincideEstado) {
-                resultado.add(aResumen(pedido));
-            }
+            resultado.add(aResumen(pedido));
         }
         return resultado;
     }
 
     // un pedido de otro usuario se trata como si no existiera
+    @Transactional(readOnly = true)
     public PedidoDto obtenerMio(Long id) {
         Usuario usuario = usuarioActualService.obtenerUsuarioActual();
         return aDto(buscarDeUsuario(id, usuario));
     }
 
+    @Transactional
     public PedidoDto cancelar(Long id) {
         Usuario usuario = usuarioActualService.obtenerUsuarioActual();
         Pedido pedido = buscarDeUsuario(id, usuario);
         cambiarEstadoDePedido(pedido, EstadoPedido.CANCELADO);
-        return aDto(pedido);
+        return aDto(pedidoRepository.save(pedido));
     }
 
     // administración
 
+    @Transactional(readOnly = true)
     public List<PedidoResumenDto> listarTodos(EstadoPedido estado, LocalDate desde, LocalDate hasta, String email) {
         if (desde != null && hasta != null && desde.isAfter(hasta)) {
             throw new DatosInvalidosException("La fecha desde no puede ser posterior a la fecha hasta");
         }
 
         List<PedidoResumenDto> resultado = new ArrayList<>();
-        for (Pedido pedido : pedidos) {
+        for (Pedido pedido : pedidoRepository.findAll()) {
             boolean cumple = true;
             if (estado != null && pedido.getEstado() != estado) {
                 cumple = false;
@@ -146,17 +155,19 @@ public class PedidoService {
         return resultado;
     }
 
+    @Transactional(readOnly = true)
     public PedidoDto obtenerCualquiera(Long id) {
         return aDto(buscarPorId(id));
     }
 
+    @Transactional
     public PedidoDto cambiarEstado(Long id, CambiarEstadoDto entrada) {
         Pedido pedido = buscarPorId(id);
         if (entrada.getEstado() == null) {
             throw new DatosInvalidosException("Hay que indicar el estado");
         }
         cambiarEstadoDePedido(pedido, entrada.getEstado());
-        return aDto(pedido);
+        return aDto(pedidoRepository.save(pedido));
     }
 
     // auxiliares
@@ -204,21 +215,13 @@ public class PedidoService {
     }
 
     private Pedido buscarPorId(Long id) {
-        for (Pedido pedido : pedidos) {
-            if (pedido.getId().equals(id)) {
-                return pedido;
-            }
-        }
-        throw new RecursoNotFoundException("No existe el pedido " + id);
+        return pedidoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNotFoundException("No existe el pedido " + id));
     }
 
     private Pedido buscarDeUsuario(Long id, Usuario usuario) {
-        for (Pedido pedido : pedidos) {
-            if (pedido.getId().equals(id) && pedido.getUsuario().getId().equals(usuario.getId())) {
-                return pedido;
-            }
-        }
-        throw new RecursoNotFoundException("No existe el pedido " + id);
+        return pedidoRepository.findByIdAndUsuarioId(id, usuario.getId())
+                .orElseThrow(() -> new RecursoNotFoundException("No existe el pedido " + id));
     }
 
     private PedidoResumenDto aResumen(Pedido pedido) {
