@@ -1,8 +1,11 @@
 package com.viciobit.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 public class LineaCarritoCrearDTO {
 
+    @Schema(description = "Identificador del videojuego", example = "1")
     private Long videojuegoId;
+    @Schema(description = "Número de unidades", example = "2")
     private Integer cantidad;
 
     public LineaCarritoCrearDTO() {}
