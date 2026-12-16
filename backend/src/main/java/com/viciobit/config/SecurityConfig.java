@@ -28,6 +28,15 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> {
             // Permite el despacho interno a /error; sin esto, sendError(403) acaba devolviendo 401
             auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
+
+            // Permite el acceso público a Swagger
+            auth.requestMatchers(
+                    "/swagger-ui.html",
+                    "/swagger-ui/**",
+                    "/v3/api-docs",
+                    "/v3/api-docs/**"
+            ).permitAll();
+
             auth.requestMatchers("/api/admin/**").hasRole("ADMIN");
             auth.anyRequest().authenticated();
         });

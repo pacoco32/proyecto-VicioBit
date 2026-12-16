@@ -1,5 +1,6 @@
 package com.viciobit.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.viciobit.model.Plataforma;
 import com.viciobit.model.OrdenVideojuego;
 import com.viciobit.model.Direccion;
@@ -8,13 +9,21 @@ import java.math.BigDecimal;
 
 public class VideojuegoFiltroDTO {
 
+    @Schema(description = "Identificador del género", example = "1")
     private Long generoId;
+    @Schema(description = "Texto de búsqueda", example = "Zelda")
     private String q; //Buscar por nombre o descripción
+    @Schema(description = "Precio mínimo", example = "20.00")
     private BigDecimal precioMin;
+    @Schema(description = "Precio máximo", example = "60.00")
     private BigDecimal precioMax;
+    @Schema(description = "Filtrar por disponibilidad", example = "true")
     private Boolean soloDisponibles;
+    @Schema(description = "Plataforma", example = "SWITCH")
     private Plataforma plataforma;
+    @Schema(description = "Criterio de ordenación", example = "PRECIO")
     private OrdenVideojuego orden;
+    @Schema(description = "Dirección de ordenación", example = "ASC")
     private Direccion direccion;
 
     public VideojuegoFiltroDTO() {}

@@ -1,13 +1,19 @@
 package com.viciobit.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 
 public class LineaPedidoDto {
 
+    @Schema(description = "Identificador del videojuego", example = "1")
     private Long videojuegoId;
+    @Schema(description = "Nombre del videojuego", example = "The Legend of Zelda: Tears of the Kingdom")
     private String nombreVideojuego;
+    @Schema(description = "Precio unitario en euros", example = "59.99")
     private BigDecimal precioUnitario;
+    @Schema(description = "Número de unidades", example = "2")
     private Integer cantidad;
+    @Schema(description = "Subtotal en euros", example = "119.98")
     private BigDecimal subtotal;
 
     public LineaPedidoDto() {}
