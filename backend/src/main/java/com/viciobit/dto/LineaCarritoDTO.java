@@ -1,11 +1,15 @@
 package com.viciobit.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 
 public class LineaCarritoDTO {
 
+    @Schema(description = "Datos resumidos del videojuego")
     private VideojuegoResumenDto videojuego;
+    @Schema(description = "Número de unidades", example = "2")
     private Integer cantidad;
+    @Schema(description = "Subtotal en euros", example = "119.98")
     private BigDecimal subtotal;
 
     public LineaCarritoDTO() {}

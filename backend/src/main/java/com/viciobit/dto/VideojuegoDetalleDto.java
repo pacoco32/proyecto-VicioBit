@@ -1,5 +1,6 @@
 package com.viciobit.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.viciobit.model.Plataforma;
 
 import java.math.BigDecimal;
@@ -7,19 +8,33 @@ import java.time.LocalDate;
 
 public class VideojuegoDetalleDto {
 
+    @Schema(description = "Identificador", example = "1")
     private Long id;
+    @Schema(description = "Código SKU", example = "SW-001")
     private String sku;
+    @Schema(description = "Nombre del videojuego", example = "The Legend of Zelda: Tears of the Kingdom")
     private String nombre;
+    @Schema(description = "Descripción", example = "Videojuego de aventura")
     private String descripcion;
+    @Schema(description = "Precio en euros", example = "59.99")
     private BigDecimal precio;
+    @Schema(description = "Unidades en stock", example = "15")
     private Integer stock;
+    @Schema(description = "URL de la imagen", example = "https://example.com/zelda.jpg")
     private String imagenUrl;
+    @Schema(description = "Indica si está activo", example = "true")
     private boolean activo;
+    @Schema(description = "Indica si está destacado", example = "true")
     private boolean destacado;
+    @Schema(description = "Fecha de alta", example = "2026-12-14")
     private LocalDate fechaAlta;
+    @Schema(description = "Identificador del género", example = "1")
     private Long generoId;
+    @Schema(description = "Nombre del género", example = "Aventura")
     private String generoNombre;
+    @Schema(description = "Plataforma", example = "SWITCH")
     private Plataforma plataforma;
+    @Schema(description = "Clasificación PEGI", example = "12")
     private Integer pegi;
 
     public VideojuegoDetalleDto() {}

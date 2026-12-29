@@ -1,16 +1,23 @@
 package com.viciobit.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.viciobit.model.Rol;
 
 import java.time.LocalDate;
 
 public class UsuarioDto {
 
+    @Schema(description = "Identificador", example = "1")
     private Long id;
+    @Schema(description = "Correo electrónico", example = "cliente@viciobit.com")
     private String email;
+    @Schema(description = "Nombre del usuario", example = "Cliente de ejemplo")
     private String nombre;
+    @Schema(description = "Dirección de envío", example = "Calle Real 1, Granada")
     private String direccionEnvio;
+    @Schema(description = "Rol del usuario", example = "CLIENTE")
     private Rol rol;
+    @Schema(description = "Fecha de alta", example = "2026-12-14")
     private LocalDate fechaAlta;
 
     public UsuarioDto() {}
