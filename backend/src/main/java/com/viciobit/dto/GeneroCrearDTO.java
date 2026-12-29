@@ -1,5 +1,6 @@
 package com.viciobit.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -11,9 +12,11 @@ public class GeneroCrearDTO {
 
     @NotBlank(message = "El nombre es obligatorio")
     @Size(max = 150, message = "El nombre no puede superar los 150 caracteres")
+    @Schema(description = "Nombre", example = "Aventura")
     private String nombre;
 
     @Size(max = 260, message = "La descripción no puede superar los 260 caracteres")
+    @Schema(description = "Descripción", example = "Juegos de aventura")
     private String descripcion;
 
     public GeneroCrearDTO() {}

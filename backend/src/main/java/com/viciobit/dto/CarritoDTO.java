@@ -1,17 +1,25 @@
 package com.viciobit.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
 public class CarritoDTO {
 
+    @Schema(description = "Líneas incluidas")
     private List<LineaCarritoDTO> lineas = new ArrayList<>();
+    @Schema(description = "Número de artículos", example = "2")
     private Integer numeroArticulos;
+    @Schema(description = "Subtotal en euros", example = "119.98")
     private BigDecimal subtotal;
+    @Schema(description = "Gastos de envío en euros", example = "0.00")
     private BigDecimal gastosEnvio;
+    @Schema(description = "Importe total en euros", example = "119.98")
     private BigDecimal total;
+    @Schema(description = "Importe restante para envío gratuito", example = "0.00")
     private BigDecimal importeParaEnvioGratis;
+    @Schema(description = "Avisos del carrito", example = "[]")
     private List<String> avisos = new ArrayList<>();
 
     public CarritoDTO() {}
